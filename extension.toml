@@ -8,7 +8,7 @@ schema_version = 1
 
 [grammars.zeus]
 repository = "https://github.com/zeus-language/tree-sitter-zeus"
-commit = "b2b35132765a0819d97a9476b7935d3a9b7b3740"
+commit = "dd943e18aba37723c5df8690f6ce73cafd0a3ebb"
 
 [language_servers.zeus]
 name = "Zeus Language Server"

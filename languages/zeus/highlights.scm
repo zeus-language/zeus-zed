@@ -13,7 +13,9 @@
   "defer"
   "type"
 ] @keyword
-
+"#else" @keyword
+"#endif" @keyword
+"#if" @keyword
 ; -- Punctuation & operators
 
 "(" @punctuation.bracket
@@ -93,6 +95,7 @@
 "not" @operator
 ;(type) @type
 ;(return_type) @type
+(annotation_identifier) @attribute
 
 ; -- Constant usage
 
