@@ -1,0 +1,13 @@
+name = "zeus"
+grammar = "zeus"
+path_suffixes = ["zeus"]
+line_comments = ["//"]
+brackets = [
+    { start = "(", end = ")", close = true, newline = true },
+    { start = "[", end = "]", close = true, newline = true },
+    { start = "{", end = "}", close = true, newline = true },
+    { start = "<<", end = ">>", close = true, newline = false },
+    { start = "\"", end = "\"", close = true, newline = false, not_in = [
+        "string",
+    ] },
+]
