@@ -1,0 +1,8 @@
+[
+  {
+    "label": "run: '$ZED_FILENAME'",
+    "command": "zeus",
+    "args": ["--run", "$ZED_FILE"],
+    "tags": ["zeus-main"]
+  }
+]

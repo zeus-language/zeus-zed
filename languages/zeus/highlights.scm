@@ -42,8 +42,8 @@
 (call_expression
   function: (identifier) @function.method)
 
-(identifier)      @variable
-
+(identifier) @variable
+(variable_declaration (identifier) @variable)
 (parameter (identifier) @variable)
 
 ; -- Builtin constants
