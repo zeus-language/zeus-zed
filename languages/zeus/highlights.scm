@@ -12,6 +12,8 @@
   "pub"
   "defer"
   "type"
+  "interface"
+  "implements"
 ] @keyword
 "#else" @keyword
 "#endif" @keyword

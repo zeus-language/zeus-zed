@@ -6,7 +6,7 @@ struct ZeusExtension {
 }
 
 #[derive(Clone)]
-struct AlsBinary {
+struct ZeusLsBinary {
     path: String,
     args: Option<Vec<String>>,
     environment: Option<Vec<(String, String)>>,
@@ -17,41 +17,41 @@ impl ZeusExtension {
         &mut self,
         language_server_id: &LanguageServerId,
         worktree: &zed::Worktree,
-    ) -> Result<AlsBinary> {
+    ) -> Result<ZeusLsBinary> {
         let mut args: Option<Vec<String>> = None;
         let (platform, arch) = zed::current_platform();
         let environment = match platform {
             zed::Os::Mac | zed::Os::Linux => Some(worktree.shell_env()),
             zed::Os::Windows => None,
         };
-        let mut tmpArgs = Vec::new();
-        tmpArgs.push(String::from_str("--stdlib").unwrap());
-        tmpArgs.push(String::from_str("/home/stefan/projects/zeus-lang/stdlib").unwrap());
-        args = Some(tmpArgs);
-        if let Ok(lsp_settings) = LspSettings::for_worktree("zeus", worktree) {
-            if let Some(binary) = lsp_settings.binary {
-                args = binary.arguments;
-                if let Some(path) = binary.path {
-                    return Ok(AlsBinary {
-                        path: path.clone(),
-                        args,
-                        environment,
-                    });
-                }
-            }
-        }
+        // let mut tmpArgs = Vec::new();
+        // tmpArgs.push(String::from_str("--stdlib").unwrap());
+        // tmpArgs.push(String::from_str("/home/stefan/projects/zeus-lang/stdlib").unwrap());
+        // args = Some(tmpArgs);
+        // if let Ok(lsp_settings) = LspSettings::for_worktree("zeusls", worktree) {
+        //     if let Some(binary) = lsp_settings.binary {
+        //         args = binary.arguments;
+        //         if let Some(path) = binary.path {
+        //             return Ok(ZeusLsBinary {
+        //                 path: path.clone(),
+        //                 args,
+        //                 environment,
+        //             });
+        //         }
+        //     }
+        // }
 
-        if let Some(path) = worktree.which("zeus") {
-            return Ok(AlsBinary {
-                path,
-                args,
-                environment,
-            });
-        }
+        // if let Some(path) = worktree.which("zeusls") {
+        //     return Ok(ZeusLsBinary {
+        //         path,
+        //         args,
+        //         environment,
+        //     });
+        // }
 
         if let Some(path) = &self.cached_binary_path {
             if fs::metadata(path).map_or(false, |stat| stat.is_file()) {
-                return Ok(AlsBinary {
+                return Ok(ZeusLsBinary {
                     path: path.clone(),
                     args,
                     environment,
@@ -64,31 +64,38 @@ impl ZeusExtension {
             &zed::LanguageServerInstallationStatus::CheckingForUpdate,
         );
 
-        // let release =
-        //     zed::latest_github_release("AdaCore/ada_language_server", zed::GithubReleaseOptions {
-        //         require_assets: true,
-        //         pre_release: false,
-        //     })?;
-        // let arch: &str = match arch {
-        //     zed::Architecture::Aarch64 => "arm64",
-        //     zed::Architecture::X86 => "x86",
-        //     zed::Architecture::X8664 => "x64",
-        // };
-        // let os: &str = match platform {
-        //     zed::Os::Mac => "darwin",
-        //     zed::Os::Linux => "linux",
-        //     zed::Os::Windows => "win32",
-        // };
-        //let asset_name: String = format!("als-{}-{}-{}.tar.gz", release.version, os, arch);
+        let release = zed::latest_github_release(
+            "zeus-language/zeus-lang",
+            zed::GithubReleaseOptions {
+                require_assets: true,
+                pre_release: false,
+            },
+        )?;
 
-        // let version_dir = format!("als-{}", release.version);
-        // let binary_path_prefix = format!("integration/vscode/ada/{arch}/{os}");
+        let target: &str = match platform {
+            zed::Os::Mac => "darwin",
+            zed::Os::Linux => "Linux",
+            zed::Os::Windows => "win64",
+        };
+        let extension: &str = match platform {
+            zed::Os::Mac => "tar.gz",
+            zed::Os::Linux => "tar.gz",
+            zed::Os::Windows => "zip",
+        };
+        let base_name: String = format!("zeus-{}-{}", release.version, target);
+        let asset_name: String = format!("{}.{}", base_name, extension);
+        let download_url = format!(
+            "https://github.com/zeus-language/zeus-lang/releases/download/{}/{}",
+            release.version, asset_name
+        );
+        let version_dir = format!("zeus-{}", release.version);
+        let binary_path_prefix = "bin";
         let binary_path = match platform {
             zed::Os::Mac | zed::Os::Linux => {
-                format!("/home/stefan/projects/zeus-lang/cmake-build-debug/zeus-lsp/zeusls")
+                format!("{version_dir}/{base_name}/{binary_path_prefix}/zeusls")
             }
             zed::Os::Windows => {
-                String::new() //format!("{version_dir}/{binary_path_prefix}/zeusls.exe")
+                format!("{version_dir}/{binary_path_prefix}/zeusls.exe")
             }
         };
 
@@ -100,27 +107,27 @@ impl ZeusExtension {
                 ),
             );
 
-            // zed::download_file(
-            //     &download_url,
-            //     &version_dir,
-            //     zed::DownloadedFileType::GzipTar,
-            // )
-            // .map_err(|e| format!("failed to download file: {e}"))?;
+            zed::download_file(
+                &download_url,
+                &version_dir,
+                zed::DownloadedFileType::GzipTar,
+            )
+            .map_err(|e| format!("failed to download file: {e}"))?;
 
-            // zed::make_file_executable(&binary_path)?;
+            zed::make_file_executable(&binary_path)?;
 
-            // let entries =
-            //     fs::read_dir(".").map_err(|e| format!("failed to list working directory {e}"))?;
-            // for entry in entries {
-            //     let entry = entry.map_err(|e| format!("failed to load directory entry {e}"))?;
-            //     if entry.file_name().to_str() != Some(&version_dir) {
-            //         fs::remove_dir_all(entry.path()).ok();
-            //     }
-            // }
+            let entries =
+                fs::read_dir(".").map_err(|e| format!("failed to list working directory {e}"))?;
+            for entry in entries {
+                let entry = entry.map_err(|e| format!("failed to load directory entry {e}"))?;
+                if entry.file_name().to_str() != Some(&version_dir) {
+                    fs::remove_dir_all(entry.path()).ok();
+                }
+            }
         }
 
         self.cached_binary_path = Some(binary_path.clone());
-        Ok(AlsBinary {
+        Ok(ZeusLsBinary {
             path: binary_path,
             args,
             environment,
